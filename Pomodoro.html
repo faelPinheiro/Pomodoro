@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pomodoro</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            text-align: center;
+            width: 320px;
+        }
+
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+
+        #modo {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #modo.foco {
+            color: #e53935;
+        }
+
+        #modo.descanso {
+            color: #43a047;
+        }
+
+        #visor {
+            font-size: 64px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+        }
+
+        .botoes button {
+            padding: 10px 18px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            color: white;
+        }
+
+        #botaoIniciar {
+            background-color: #4CAF50;
+        }
+
+        #botaoPausar {
+            background-color: #ff9800;
+        }
+
+        #botaoReiniciar {
+            background-color: #9e9e9e;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Pomodoro</h1>
+        <div id="modo" class="foco">Foco</div>
+        <div id="visor">25:00</div>
+
+        <div class="botoes">
+            <button id="botaoIniciar" onclick="iniciar()">Iniciar</button>
+            <button id="botaoPausar" onclick="pausar()">Pausar</button>
+            <button id="botaoReiniciar" onclick="reiniciar()">Reiniciar</button>
+        </div>
+    </div>
+
+    <script>
+        const MINUTOS_FOCO = 25;
+        const MINUTOS_DESCANSO_CURTO = 5;
+        const MINUTOS_DESCANSO_LONGO = 15;
+        const CICLOS_ATE_DESCANSO_LONGO = 4;
+
+        let segundosRestantes = MINUTOS_FOCO * 60;
+        let emFoco = true;
+        let ciclosConcluidos = 0;
+        let intervalo = null;
+
+        function atualizarVisor() {
+            let minutos = Math.floor(segundosRestantes / 60);
+            let segundos = segundosRestantes % 60;
+
+            let minutosTexto = String(minutos).padStart(2, "0");
+            let segundosTexto = String(segundos).padStart(2, "0");
+
+            document.getElementById("visor").textContent = minutosTexto + ":" + segundosTexto;
+        }
+
+        function iniciar() {
+            if (intervalo !== null) return;
+
+            intervalo = setInterval(function() {
+                segundosRestantes--;
+                atualizarVisor();
+
+                if (segundosRestantes <= 0) {
+                    clearInterval(intervalo);
+                    intervalo = null;
+                    alternarModo();
+                }
+            }, 1000);
+        }
+
+        function pausar() {
+            clearInterval(intervalo);
+            intervalo = null;
+        }
+
+        function reiniciar() {
+            clearInterval(intervalo);
+            intervalo = null;
+            emFoco = true;
+            ciclosConcluidos = 0;
+            segundosRestantes = MINUTOS_FOCO * 60;
+            atualizarModoNaTela();
+            atualizarVisor();
+        }
+
+        function alternarModo() {
+            emFoco = !emFoco;
+
+            if (!emFoco) {
+                ciclosConcluidos++;
+                let ehDescansoLongo = ciclosConcluidos % CICLOS_ATE_DESCANSO_LONGO === 0;
+                segundosRestantes = (ehDescansoLongo ? MINUTOS_DESCANSO_LONGO : MINUTOS_DESCANSO_CURTO) * 60;
+
+                atualizarModoNaTela();
+                atualizarVisor();
+                alert(ehDescansoLongo
+                    ? "4 ciclos concluídos! Hora do descanso longo (15 min)."
+                    : "Tempo de foco acabou! Hora do descanso (5 min).");
+            } else {
+                segundosRestantes = MINUTOS_FOCO * 60;
+                atualizarModoNaTela();
+                atualizarVisor();
+                alert("Descanso acabou! Hora de focar.");
+            }
+        }
+
+        function atualizarModoNaTela() {
+            let modo = document.getElementById("modo");
+            if (emFoco) {
+                modo.textContent = "Foco";
+                modo.className = "foco";
+            } else {
+                modo.textContent = "Descanso";
+                modo.className = "descanso";
+            }
+        }
+
+        atualizarVisor();
+    </script>
+</body>
+</html>
